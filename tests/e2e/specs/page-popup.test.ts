@@ -4,12 +4,14 @@ describe('Will It Flood?', () => {
     await browser.url(`${extension}/index.html`);
   });
 
-  it('opens with both councils selected and the official map links', async () => {
+  it('opens with all four councils selected and the official map links', async () => {
     await expect($('h1')).toHaveText('Will it flood?');
     await expect($('form input')).toBeDisplayed();
     await expect($('#council')).toHaveValue('all');
     await expect($('a[href^="https://fam.brisbane.qld.gov.au/"]')).toBeDisplayed();
     await expect($('footer a[href*="logan.qld.gov.au"]')).toBeDisplayed();
+    await expect($('footer a[href="https://maps.ipswich.qld.gov.au/flood"]')).toBeDisplayed();
+    await expect($('footer a[href^="https://experience.arcgis.com/experience/"]')).toBeDisplayed();
   });
 
   it('keeps failed lookups distinct from a flood assessment and supports retry', async () => {
@@ -162,7 +164,103 @@ describe('Will It Flood?', () => {
     await expect($('.finding')).toHaveText(expect.stringContaining('flooding is possible'));
   });
 
+  it('shows a missing Gold Coast level record and retries before reporting a completed empty lookup', async () => {
+    await $('#council').selectByAttribute('value', 'gold-coast');
+    await browser.execute(() => {
+      let missing = true;
+      window.fetch = async (input, init) => {
+        const url = String(input);
+        const params = init?.body as URLSearchParams;
+        const fields = params
+          .get('outFields')!
+          .split(',')
+          .map(name => ({ name }));
+        const lotplan = '4SP148594';
+        if (url.includes('Designated_Flood_Level')) {
+          const features = missing ? [] : [{ attributes: { LOTPLAN: lotplan, FLOODLVLDES: null } }];
+          missing = false;
+          return Response.json({ fields, features });
+        }
+        if (url.includes('Flood_Depth')) return Response.json({ objectIdFieldName: 'OBJECTID', features: [] });
+        if (params.get('returnGeometry') === 'true')
+          return Response.json({
+            fields,
+            geometryType: 'esriGeometryPolygon',
+            spatialReference: { wkid: 7856 },
+            features: [
+              {
+                attributes: { lotplan },
+                geometry: {
+                  rings: [
+                    [
+                      [0, 0],
+                      [3, 0],
+                      [0, 3],
+                      [0, 0],
+                    ],
+                  ],
+                },
+              },
+            ],
+          });
+        return Response.json({
+          fields,
+          features: [
+            {
+              attributes: {
+                lotplan,
+                plan: 'SP148594',
+                locality: 'Surfers Paradise',
+                lga: 'Gold Coast City',
+                source: 'Lot',
+                is_cp: null,
+              },
+            },
+          ],
+        });
+      };
+    });
+    await $('#property').setValue('Lot 4 on SP148594');
+    await $('button[type=submit]').click();
+    await expect($('.finding h3')).toHaveText('Flood lookup incomplete');
+    await expect($('.finding')).toHaveText(expect.stringContaining('Designated Flood Level'));
+    await $('button=Retry flood lookup').click();
+    await expect($('.finding h3')).toHaveText('No mapped exposure in the checked records');
+    await expect($('footer a[href$="/Flood-level-search"]')).toBeDisplayed();
+  });
+
   if (process.env.E2E_LIVE_COUNCIL === 'true') {
+    it('separates the three current Ipswich properties at 11 Nicholas Street and checks the selected lot', async () => {
+      await $('#property').setValue('11 Nicholas St, Ipswich QLD 4305');
+      await $('button[type=submit]').click();
+      await $('#choose-address').waitForDisplayed({ timeout: 40000 });
+      await expect($$('.candidate-list li')).toBeElementsArrayOfSize(3);
+      await $('button*=1SP349831').click();
+      await expect($('.finding')).toHaveText(expect.stringContaining('January 2011'));
+      await expect($('a[href*="PropertyDetailsView?landNumber=197723"]')).toBeDisplayed();
+    });
+
+    it('assesses the Civic Chamber in the Gold Coast flood planning map', async () => {
+      await $('#property').setValue('135 Bundall Rd, Surfers Paradise QLD 4217');
+      await $('button[type=submit]').click();
+      await $('.finding').waitForDisplayed({ timeout: 40000 });
+      await expect($('.property-meta')).toHaveText(expect.stringContaining('4SP148594'));
+      await expect($('.source-list')).toHaveText(expect.stringContaining('3.108 m AHD'));
+      await expect($('.source-list')).toHaveText(expect.stringContaining('>2.0m'));
+      await expect($('footer a[href^="https://experience.arcgis.com/experience/"]')).toBeDisplayed();
+    });
+
+    it('checks all four registered lots at Waterford Court, including its common-property flood level', async () => {
+      await $('#council').selectByAttribute('value', 'gold-coast');
+      await $('#property').setValue('10 Waterford Ct, Bundall QLD 4217');
+      await $('button[type=submit]').click();
+      await $('.property-summary').waitForDisplayed({ timeout: 40000 });
+      await expect($('.property-summary')).toHaveText(expect.stringContaining('4 of 4 lots'));
+      const common = $('details*=Common property CPBUP12372');
+      await common.$('summary').click();
+      await expect(common.$('.source-list')).toHaveText(expect.stringContaining('3.712 m AHD'));
+    });
+
     it('shows modelled creek coverage on a Brisbane lot with no awareness flag', async () => {
       await $('#council').selectByAttribute('value', 'brisbane');
       await $('#property').setValue('84 Pritchard Rd, Virginia QLD 4014');

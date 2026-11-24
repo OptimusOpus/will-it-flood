@@ -1,4 +1,5 @@
-import { AddressSearchError, directions, parseAddress, streetTypes, titleCase } from './address-input';
+import { AddressSearchError, directions, matchesNumber, parseAddress, streetTypes, titleCase } from './address-input';
+import { sqlString } from './arcgis';
 import type { StreetAddress } from './address-input';
 
 type LoganCandidate = {
@@ -12,7 +13,6 @@ type LoganCandidate = {
 const councilServices = 'https://services5.arcgis.com/ZUCWDRj8F77Xo351/arcgis/rest/services';
 const loganCadastre = `${councilServices}/VIEW_Latest_Cadastre/FeatureServer/0`;
 const primaryAddress = `${councilServices}/LCC_Primary_Property_Address/FeatureServer/0`;
-const sqlString = (value: string) => `'${value.replaceAll("'", "''")}'`;
 
 type Attributes = { Property_Key: number } & Record<string, string | number | null>;
 
@@ -94,18 +94,6 @@ const addressWhere = ({ words, house, upperHouse, unit, postcode }: StreetAddres
   const conditions = [`(${locations.join(' OR ')})`, `(${numbers.join(' OR ')})`];
   if (postcode) conditions.push(`Postcode=${sqlString(postcode)}`);
   return conditions.join(' AND ');
-};
-
-const matchesNumber = (requested: string, published: string, kind: 'house' | 'unit') => {
-  if (requested === published) return true;
-  const ends = published.split('-');
-  if (ends.length !== 2 || requested.includes('-')) return false;
-  if (ends.includes(requested)) return true;
-  if (![requested, ...ends].every(n => /^\d+$/.test(n))) return false;
-  const [first, last] = ends.map(Number);
-  const n = Number(requested);
-  // Street numbers on the opposite side can belong to a different lot.
-  return first < n && n < last && (kind === 'unit' || first % 2 !== last % 2 || first % 2 === n % 2);
 };
 
 const matchingLabel = (input: StreetAddress, row: Attributes) => {

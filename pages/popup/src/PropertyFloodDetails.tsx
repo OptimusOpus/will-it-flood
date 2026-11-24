@@ -1,9 +1,20 @@
 import { BrisbaneFloodDetails } from './BrisbaneFloodDetails';
 import { LoganFloodDetails } from './LoganFloodDetails';
 import { highestPropertyBand, lotIncomplete, lotStatus } from './property-flood';
+import { RegionalFloodDetails } from './RegionalFloodDetails';
 import type { LotAssessment } from './property-flood';
 
 const LotDetails = ({ lot, headingId, retry }: { lot: LotAssessment; headingId: string; retry: () => void }) => {
+  if (lot.kind === 'ipswich' || lot.kind === 'gold-coast')
+    return (
+      <RegionalFloodDetails
+        landNumber={lot.parcel.council === 'ipswich' ? lot.parcel.landNumber : undefined}
+        council={lot.kind}
+        headingId={headingId}
+        result={lot.result}
+        retry={retry}
+      />
+    );
   if (lot.kind === 'logan') return <LoganFloodDetails headingId={headingId} result={lot.result} retry={retry} />;
   if (lot.kind === 'brisbane') return <BrisbaneFloodDetails headingId={headingId} result={lot.result} />;
   return (

@@ -37,3 +37,36 @@ https://www.logan.qld.gov.au/residents/disasters-and-emergencies/types-of-disast
 
 For Logan, the extension joins Council addresses to parcels and checks
 each selected lot boundary against Council’s published flood map layers.
+
+Ipswich City Council — Development.i land records. The extension joins current
+addresses and parcels by Council property number and links to the land record.
+https://developmenti.ipswich.qld.gov.au/
+https://web-prod-geoserver-icc-e-01.azurewebsites.net/ows?service=WFS&request=GetCapabilities
+
+© State of Queensland (Department of Natural Resources and Mines, Manufacturing
+and Regional and Rural Development) — Queensland Address Location Information
+and Queensland Spatial Cadastral Fabric (CC BY 4.0). Addresses and cadastral lot polygons
+are matched by local authority and current lot/plan, including scheme common land.
+https://spatial-gis.information.qld.gov.au/arcgis/rest/services/PlanningCadastre/QSCF_LandParcelPropertyFramework/MapServer
+https://www.data.qld.gov.au/dataset/cadastral-data-queensland-series
+https://www.data.qld.gov.au/dataset/property-address-queensland-text-data-package
+https://creativecommons.org/licenses/by/4.0/
+
+Queensland Administrative Boundaries — Postcode. Source: Australia Post and
+Geoscape Australia. Used to check postcodes at Gold Coast address locations.
+https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Boundaries/AdministrativeBoundaries/MapServer/3
+
+Queensland FloodLines (CC BY 4.0) — historical extent intersections summarised by lot.
+The 1974 layer includes Bremer River data from Ipswich City Council and
+Brisbane River data from Brisbane City Council. The January 2011 layer is
+Queensland Government interpretation of aerial imagery.
+https://spatial-gis.information.qld.gov.au/arcgis/rest/services/InlandWaters/FloodLines/MapServer/12
+https://spatial-gis.information.qld.gov.au/arcgis/rest/services/InlandWaters/FloodLines/MapServer/14
+https://www.data.qld.gov.au/dataset/flood-extent-series
+
+© City of Gold Coast — Flood planning map. The extension intersects cadastral
+polygons with Council’s mapped depth bands and reads the designated flood level
+for the exact lot/plan. Flood levels are displayed in metres AHD.
+https://experience.arcgis.com/experience/ba07225a09dc4021910508093d482c2a
+https://services-ap1.arcgis.com/lnVW0dLI3fvST2hd/arcgis/rest/services/Flood_Depth_City_Plan_Version_6_update1/FeatureServer/0
+https://services.arcgis.com/3vStCH7NDoBOZ5zn/arcgis/rest/services/Designated_Flood_Level_for_Residential_Buildings/FeatureServer/0
