@@ -177,8 +177,9 @@ const Popup = () => {
             </div>
             <p id="address-hint" className="hint">
               {fromListing
-                ? 'Address found on this listing. Check it before searching.'
-                : 'Enter a street address with suburb, or a lot and plan.'}
+                ? 'Address from this listing’s title. Check it before searching.'
+                : 'Enter a street address with suburb, or a lot and plan.'}{' '}
+              Searching sends the property details to public data services for the selected areas.
             </p>
             <button className="primary" type="submit" disabled={view.kind === 'searching'}>
               {view.kind === 'searching'
@@ -322,6 +323,9 @@ const Popup = () => {
           )}
           <a href="./credits.txt" target="_blank" rel="noreferrer">
             Data credits
+          </a>
+          <a href="https://github.com/OptimusOpus/will-it-flood/blob/main/PRIVACY.md" target="_blank" rel="noreferrer">
+            Privacy policy
           </a>
         </div>
       </footer>

@@ -1,15 +1,15 @@
 Will It Flood? by Taylor
 
 Property boundaries — Parcel
-© Brisbane City Council and © State of Queensland (Department of Resources)
+© Brisbane City Council 2026 and © State of Queensland (Department of Resources) 2026
 https://data.brisbane.qld.gov.au/explore/dataset/property-boundaries-parcel/
 
 Property Address locations
-© Brisbane City Council
+© Brisbane City Council 2026
 https://data.brisbane.qld.gov.au/explore/dataset/property-address-locations/
 
 Flood — Awareness — Property Parcel Metrics and Metric Reference
-© Brisbane City Council
+© Brisbane City Council 2026
 https://data.brisbane.qld.gov.au/explore/dataset/flood-awareness-property-parcel-metrics/
 https://data.brisbane.qld.gov.au/explore/dataset/flood-awareness-property-parcel-metrics-reference/
 
@@ -42,6 +42,9 @@ Ipswich City Council — Development.i land records. The extension joins current
 addresses and parcels by Council property number and links to the land record.
 https://developmenti.ipswich.qld.gov.au/
 https://web-prod-geoserver-icc-e-01.azurewebsites.net/ows?service=WFS&request=GetCapabilities
+Council publishes these records for information. For a property transaction,
+Council directs users to a Planning and Development Certificate.
+https://developmenti.ipswich.qld.gov.au/HelpLinks/_TermsAndConditions
 
 © State of Queensland (Department of Natural Resources and Mines, Manufacturing
 and Regional and Rural Development) — Queensland Address Location Information
@@ -54,6 +57,9 @@ https://creativecommons.org/licenses/by/4.0/
 
 Queensland Administrative Boundaries — Postcode. Source: Australia Post and
 Geoscape Australia. Used to check postcodes at Gold Coast address locations.
+© Geoscape Australia Limited 2026. Geoscape data on its own does not constitute
+personal information.
+https://geoscape.com.au/data-copyright-disclaimer
 https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Boundaries/AdministrativeBoundaries/MapServer/3
 
 Queensland FloodLines (CC BY 4.0) — historical extent intersections summarised by lot.
@@ -70,3 +76,9 @@ for the exact lot/plan. Flood levels are displayed in metres AHD.
 https://experience.arcgis.com/experience/ba07225a09dc4021910508093d482c2a
 https://services-ap1.arcgis.com/lnVW0dLI3fvST2hd/arcgis/rest/services/Flood_Depth_City_Plan_Version_6_update1/FeatureServer/0
 https://services.arcgis.com/3vStCH7NDoBOZ5zn/arcgis/rest/services/Designated_Flood_Level_for_Residential_Buildings/FeatureServer/0
+
+Designated Flood Level for Residential Buildings — © City of Gold Coast.
+Council makes this dataset available for information under CC BY 3.0.
+The extension rounds the level to three decimal places.
+https://www.arcgis.com/home/item.html?id=1eef3a359f3a45cfbb5342bb3a520d0c
+https://creativecommons.org/licenses/by/3.0/

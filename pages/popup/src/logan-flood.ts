@@ -122,14 +122,15 @@ const layers: Layer[] = [
   {
     name: 'Other property information',
     url: floodPortal + '/OtherInformation_20241120/MapServer/2',
-    fields: 'Subject,Detail',
+    fields: 'Subject',
     findings(rows) {
-      const notes = new Set<string>();
-      for (const row of rows) {
-        if (typeof row.Detail !== 'string' || !row.Detail.trim()) throw new Error('Unreadable Council property note.');
-        notes.add(row.Detail.trim());
-      }
-      return Array.from(notes, value => ({ name: 'Council property note', value }));
+      if (!rows.length) return [];
+      return [
+        {
+          name: 'Council property note',
+          value: 'Open this property in the Logan Flood Portal to read Council’s additional information.',
+        },
+      ];
     },
   },
 ];

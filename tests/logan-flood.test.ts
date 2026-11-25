@@ -161,14 +161,12 @@ test('propagates user cancellation', async context => {
 });
 
 test('keeps planning advisories separate from mapped exposure and includes Council study qualifications', async t => {
-  const mock = t.mock.method(
-    globalThis,
-    'fetch',
-    council({ other: [{ Subject: 'TEST', Detail: 'Flood works may have changed local risk.' }] }),
-  );
+  const mock = t.mock.method(globalThis, 'fetch', council({ other: [{ Subject: 'TEST' }] }));
   let result = await lookupLoganFlood(example);
   assert.equal(result.status, 'no-flags');
-  assert.deepEqual(result.notes, ['Flood works may have changed local risk.']);
+  assert.deepEqual(result.notes, [
+    'Open this property in the Logan Flood Portal to read Council’s additional information.',
+  ]);
   mock.mock.mockImplementation(
     council({
       1: [{ Description: 'Flood Investigation Area' }],
