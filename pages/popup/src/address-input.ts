@@ -104,5 +104,34 @@ const parseAddress = (input: string): StreetAddress | LotInput => {
   return { unit, house, upperHouse, words, postcode: postal?.[1] };
 };
 
-export { AddressSearchError, directions, parseAddress, streetTypes, titleCase };
+const matchesNumber = (requested: string, published: string, kind: 'house' | 'unit') => {
+  if (requested === published) return true;
+  const ends = published.split('-');
+  if (ends.length !== 2 || requested.includes('-')) return false;
+  if (ends.includes(requested)) return true;
+  if (![requested, ...ends].every(n => /^\d+$/.test(n))) return false;
+  const [first, last] = ends.map(Number);
+  const n = Number(requested);
+  // Street numbers on the opposite side can belong to a different lot.
+  return first < n && n < last && (kind === 'unit' || first % 2 !== last % 2 || first % 2 === n % 2);
+};
+
+// Match a full street and optional locality, with or without its street type.
+// Keep directional suffixes in the street when they precede the locality.
+const streetLocations = (words: string[]) =>
+  words.map((_, i) => {
+    const street = words.slice(0, i + 1);
+    const locality = words.slice(i + 1).join(' ');
+    const full = [...street];
+    const last = full.length - 1;
+    if (directions[full[last]] && streetTypes.has(full[last - 1])) {
+      full[last] = directions[full[last]].toUpperCase();
+      full[last - 1] = streetTypes.get(full[last - 1])!.toUpperCase();
+    } else if (streetTypes.has(full[last])) {
+      full[last] = streetTypes.get(full[last])!.toUpperCase();
+    }
+    return { full: full.join(' '), bare: street.join(' '), locality };
+  });
+
+export { streetLocations, AddressSearchError, directions, matchesNumber, parseAddress, streetTypes, titleCase };
 export type { StreetAddress };

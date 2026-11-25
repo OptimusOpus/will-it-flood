@@ -1,4 +1,6 @@
+import { queryFeatures as query, validRings } from './arcgis';
 import { loganCadastre } from './logan-address';
+import type { Attributes } from './arcgis';
 import type { LoganCandidate } from './logan-address';
 
 const LOGAN_MAP_URL = 'https://flood.logan.qld.gov.au/';
@@ -17,33 +19,6 @@ type LoganFloodResult = {
   unavailableLayers: string[];
   reportUrl: string;
 };
-type Attributes = Record<string, unknown>;
-type Feature = { attributes: Attributes; geometry?: { rings?: number[][][] } };
-
-const query = async (layer: string, params: Record<string, string>, signal: AbortSignal) => {
-  // A complex cadastral polygon can exceed a browser or proxy's GET URL limit.
-  const response = await fetch(layer + '/query', {
-    method: 'POST',
-    body: new URLSearchParams({ f: 'json', ...params }),
-    credentials: 'omit',
-    signal,
-  });
-  if (!response.ok) throw new Error('Council map service unavailable.');
-  const page = await response.json();
-  if (page?.error || page?.exceededTransferLimit || !Array.isArray(page?.features)) {
-    throw new Error('Incomplete Council map response.');
-  }
-  const features: Feature[] = page.features;
-  const fields = params.outFields.split(',');
-  if (
-    !fields.every(field => page.fields?.some((entry: { name: string }) => entry?.name === field)) ||
-    !features.every(feature => feature?.attributes && fields.every(field => Object.hasOwn(feature.attributes, field)))
-  ) {
-    throw new Error('Unexpected Council map fields.');
-  }
-  return { features, geometryType: page.geometryType, wkid: page.spatialReference?.wkid };
-};
-
 const parcelBoundary = async (candidate: LoganCandidate, signal: AbortSignal) => {
   const lot = candidate.formattedLotPlan.replaceAll("'", "''");
   if (!Number.isSafeInteger(candidate.propertyKey) || candidate.propertyKey < 1)
@@ -67,16 +42,7 @@ const parcelBoundary = async (candidate: LoganCandidate, signal: AbortSignal) =>
     if (
       attributes.Property_Key !== candidate.propertyKey ||
       attributes.Formatted_Lot_Plan !== candidate.formattedLotPlan ||
-      !Array.isArray(rings) ||
-      !rings.length ||
-      !rings.every(
-        ring =>
-          Array.isArray(ring) &&
-          ring.length >= 4 &&
-          ring.every(p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)) &&
-          ring[0][0] === ring.at(-1)?.[0] &&
-          ring[0][1] === ring.at(-1)?.[1],
-      )
+      !validRings(rings)
     ) {
       throw new Error('The returned parcel boundary could not be verified.');
     }
@@ -156,14 +122,15 @@ const layers: Layer[] = [
   {
     name: 'Other property information',
     url: floodPortal + '/OtherInformation_20241120/MapServer/2',
-    fields: 'Subject,Detail',
+    fields: 'Subject',
     findings(rows) {
-      const notes = new Set<string>();
-      for (const row of rows) {
-        if (typeof row.Detail !== 'string' || !row.Detail.trim()) throw new Error('Unreadable Council property note.');
-        notes.add(row.Detail.trim());
-      }
-      return Array.from(notes, value => ({ name: 'Council property note', value }));
+      if (!rows.length) return [];
+      return [
+        {
+          name: 'Council property note',
+          value: 'Open this property in the Logan Flood Portal to read Council’s additional information.',
+        },
+      ];
     },
   },
 ];

@@ -1,22 +1,30 @@
 import { searchAddresses } from './address';
 import { AddressSearchError, parseAddress } from './address-input';
 import { searchLoganAddresses } from './logan-address';
+import { searchStateAddresses } from './queensland-address';
 import type { AddressCandidate } from './address';
 import type { LoganCandidate } from './logan-address';
+import type { StateParcel } from './queensland-address';
 
-type Parcel = (AddressCandidate & { council: 'brisbane' }) | LoganCandidate;
+type Parcel = (AddressCandidate & { council: 'brisbane' }) | LoganCandidate | StateParcel;
 type Council = Parcel['council'];
 type PropertyCandidate = { id: string; council: Council; label: string; parcels: Parcel[] };
 type SearchArea = Council | 'all';
 
-const councilNames = { brisbane: 'Brisbane City Council', logan: 'Logan City Council' } as const;
-const councils = ['brisbane', 'logan'] as const;
+const councilNames = {
+  brisbane: 'Brisbane City Council',
+  logan: 'Logan City Council',
+  ipswich: 'Ipswich City Council',
+  'gold-coast': 'City of Gold Coast',
+} as const;
+const councils = ['brisbane', 'logan', 'ipswich', 'gold-coast'] as const;
 
 const searchProperties = async (input: string, area: SearchArea, signal?: AbortSignal) => {
   const lotLookup = 'lotPlan' in parseAddress(input);
   const selected = area === 'all' ? councils : [area];
   const results = await Promise.allSettled(
     selected.map(async (council): Promise<Parcel[]> => {
+      if (council === 'ipswich' || council === 'gold-coast') return searchStateAddresses(council, input, signal);
       if (council === 'logan') return searchLoganAddresses(input, signal);
       const matches = await searchAddresses(input, signal);
       return matches.map(match => ({ ...match, council: 'brisbane' }));

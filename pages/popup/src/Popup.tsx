@@ -7,6 +7,7 @@ import { LOGAN_GUIDE_URL } from './LoganFloodDetails';
 import { assessLots } from './property-flood';
 import { councilNames, searchProperties } from './property-search';
 import { PropertyFloodDetails } from './PropertyFloodDetails';
+import { regionalMaps, ipswichPlan, goldCoastReport } from './regional-flood';
 import { useEffect, useRef, useState } from 'react';
 import type { LotAssessment } from './property-flood';
 import type { PropertyCandidate, SearchArea } from './property-search';
@@ -122,7 +123,7 @@ const Popup = () => {
   return (
     <>
       <header className="masthead">
-        <p>Brisbane &amp; Logan, Queensland</p>
+        <p>South East Queensland</p>
         <h1>Will it flood?</h1>
       </header>
       <main>
@@ -138,9 +139,11 @@ const Popup = () => {
                   setArea(event.target.value as SearchArea);
                   setView({ kind: 'idle' });
                 }}>
-                <option value="all">Brisbane and Logan</option>
+                <option value="all">All four councils</option>
                 <option value="brisbane">Brisbane only</option>
                 <option value="logan">Logan only</option>
+                <option value="ipswich">Ipswich only</option>
+                <option value="gold-coast">Gold Coast only</option>
               </select>
             </div>
             <label className="field-label" htmlFor="property">
@@ -158,7 +161,14 @@ const Popup = () => {
                   changeQuery(event.currentTarget.value);
                 }}
                 placeholder={
-                  area === 'logan' ? 'e.g. 105 George Street, Beenleigh' : 'e.g. 119 Lamington Street, New Farm'
+                  area === 'all'
+                    ? 'e.g. 119 Lamington Street, New Farm'
+                    : {
+                        brisbane: 'e.g. 119 Lamington Street, New Farm',
+                        logan: 'e.g. 105 George Street, Beenleigh',
+                        ipswich: 'e.g. 11 Nicholas Street, Ipswich',
+                        'gold-coast': 'e.g. 135 Bundall Road, Surfers Paradise',
+                      }[area]
                 }
                 required
                 autoComplete="off"
@@ -167,8 +177,9 @@ const Popup = () => {
             </div>
             <p id="address-hint" className="hint">
               {fromListing
-                ? 'Address found on this listing. Check it before searching.'
-                : 'Enter a street address with suburb, or a lot and plan.'}
+                ? 'Address from this listing’s title. Check it before searching.'
+                : 'Enter a street address with suburb, or a lot and plan.'}{' '}
+              Searching sends the property details to public data services for the selected areas.
             </p>
             <button className="primary" type="submit" disabled={view.kind === 'searching'}>
               {view.kind === 'searching'
@@ -216,6 +227,9 @@ const Popup = () => {
                       {item.label}
                       <small>
                         {councilNames[item.council]} ·{' '}
+                        {item.parcels[0].council === 'ipswich' &&
+                          item.parcels[0].landNumber &&
+                          `Property ${item.parcels[0].propertyId} · `}
                         {item.parcels.length === 1
                           ? `Lot/plan ${item.parcels[0].lotPlan}`
                           : `${item.parcels.length} lots`}
@@ -239,13 +253,13 @@ const Popup = () => {
             <h2>No matching property</h2>
             <p>
               Check the street number and suburb, or try a lot and plan. The search covers{' '}
-              {area === 'all' ? 'Brisbane and Logan City Council areas' : `the ${councilNames[area]} area`}.
+              {area === 'all' ? 'Brisbane, Logan, Ipswich and Gold Coast' : `the ${councilNames[area]} area`}.
             </p>
           </section>
         )}
         {view.kind === 'loading' && (
           <p className="working" role="status">
-            <span className="spinner" aria-hidden="true" /> Checking Council flood mapping…
+            <span className="spinner" aria-hidden="true" /> Checking flood mapping…
           </p>
         )}
         {view.kind === 'error' && (
@@ -269,12 +283,12 @@ const Popup = () => {
       <footer>
         <p className="footer-label">Official sources</p>
         <div className="footer-links">
-          {displayedArea !== 'logan' && (
+          {(displayedArea === 'all' || displayedArea === 'brisbane') && (
             <a href={FLOOD_MAP_URL} target="_blank" rel="noreferrer">
               Brisbane Flood Awareness Map <span aria-hidden="true">↗</span>
             </a>
           )}
-          {displayedArea !== 'brisbane' && !isResult && (
+          {(displayedArea === 'all' || displayedArea === 'logan') && !isResult && (
             <a href={LOGAN_MAP_URL} target="_blank" rel="noreferrer">
               Logan Flood Portal <span aria-hidden="true">↗</span>
             </a>
@@ -289,8 +303,29 @@ const Popup = () => {
               Council flood studies <span aria-hidden="true">↗</span>
             </a>
           )}
+          {Object.entries(regionalMaps).map(
+            ([council, map]) =>
+              (displayedArea === council || displayedArea === 'all') && (
+                <a key={council} href={map.url} target="_blank" rel="noreferrer">
+                  {map.name} <span aria-hidden="true">↗</span>
+                </a>
+              ),
+          )}
+          {displayedArea === 'ipswich' && (
+            <a href={ipswichPlan} target="_blank" rel="noreferrer">
+              Ipswich City Plan · OV12 flood risk and overland flow ↗
+            </a>
+          )}
+          {displayedArea === 'gold-coast' && (
+            <a href={goldCoastReport} target="_blank" rel="noreferrer">
+              Request a Council flood level report ↗
+            </a>
+          )}
           <a href="./credits.txt" target="_blank" rel="noreferrer">
             Data credits
+          </a>
+          <a href="https://github.com/OptimusOpus/will-it-flood/blob/main/PRIVACY.md" target="_blank" rel="noreferrer">
+            Privacy policy
           </a>
         </div>
       </footer>

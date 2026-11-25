@@ -22,7 +22,9 @@ public final class MainActivity extends Activity {
     private static final String START_URL = "https://" + ASSET_HOST + "/index.html";
     private static final String CONTENT_POLICY =
             "default-src 'self'; connect-src https://data.brisbane.qld.gov.au "
-            + "https://services5.arcgis.com https://arcgis.lcc.wspdigital.com; "
+            + "https://services5.arcgis.com https://arcgis.lcc.wspdigital.com "
+            + "https://web-prod-geoserver-icc-e-01.azurewebsites.net "
+            + "https://spatial-gis.information.qld.gov.au https://services-ap1.arcgis.com https://services.arcgis.com; "
             + "object-src 'none'; frame-src 'none'; base-uri 'none'";
     private WebView webView;
 
