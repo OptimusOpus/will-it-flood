@@ -1,10 +1,13 @@
 # Will It Flood?
-
-A Chrome extension by Taylor for checking flood mapping in Brisbane, Logan, Ipswich and the Gold Coast, Queensland. Enter a street address or lot and plan in the toolbar popup. If several properties match, choose the property you want. An address lookup checks the current lots linked by the relevant property or address register. A lot-and-plan lookup checks the specified lot. Each council’s result uses its own map terminology.
+<img width="1280" height="800" alt="image" src="https://github.com/user-attachments/assets/3cf8add4-70d4-4ea1-94b8-20ff33290e49" />
+<img width="1280" height="800" alt="image" src="https://github.com/user-attachments/assets/63ff9d7e-3fc1-49c8-b3b5-ffe9fc8c6e50" />
+A Chrome extension for checking flood mapping in Brisbane, Logan, Ipswich and the Gold Coast, Queensland. Enter a street address or lot and plan in the toolbar popup. If several properties match, choose the property you want. An address lookup checks the current lots linked by the relevant property or address register. A lot-and-plan lookup checks the specified lot. Each council’s result uses its own map terminology.
 
 ## Install from the Chrome Web Store
 
 Install **[Will It Flood? on the Chrome Web Store](https://chromewebstore.google.com/detail/will-it-flood/baehbpjhogeneifjkpjolgecglmlngjm)** (available in Australia).
+
+
 
 ## Load or reload locally in Chrome
 
