@@ -2,7 +2,7 @@ import { addressFromListing } from '../pages/popup/src/listing';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-test('prefills only individual Queensland listings with an address in the tab title', () => {
+test('prefills a Queensland listing only when the tab title and listing region agree', () => {
   assert.equal(
     addressFromListing(
       'https://www.realestate.com.au/property-apartment-qld-toowong-123456789',

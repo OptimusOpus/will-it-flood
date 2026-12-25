@@ -305,6 +305,12 @@ h3 {
   font-weight: 650;
 }
 
+.metro-layers dd {
+  flex-shrink: 0;
+  max-width: 45%;
+  overflow-wrap: normal;
+}
+
 .history,
 .finding ~ .primary {
   margin-top: 15px;
@@ -364,6 +370,8 @@ footer {
 }
 
 .council-filter select {
+  min-width: 0;
+  max-width: 68%;
   padding: 5px 7px;
   border: 1px solid #899c99;
   border-radius: 5px;
@@ -374,6 +382,11 @@ footer {
 
 .finding .text-action {
   margin-top: 8px;
+}
+
+.local-links {
+  margin-top: 12px;
+  row-gap: 6px;
 }
 
 .report-hint {

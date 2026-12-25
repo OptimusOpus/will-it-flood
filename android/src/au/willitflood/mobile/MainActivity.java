@@ -21,9 +21,12 @@ public final class MainActivity extends Activity {
     private static final String ASSET_HOST = "appassets.androidplatform.net";
     private static final String START_URL = "https://" + ASSET_HOST + "/index.html";
     private static final String CONTENT_POLICY =
-            "default-src 'self'; connect-src https://data.brisbane.qld.gov.au "
+            "default-src 'self'; connect-src https://data.brisbane.qld.gov.au https://services2.arcgis.com "
             + "https://services5.arcgis.com https://arcgis.lcc.wspdigital.com "
             + "https://web-prod-geoserver-icc-e-01.azurewebsites.net "
+            + "https://portal.spatial.nsw.gov.au https://mapprod3.environment.nsw.gov.au "
+            + "https://tiles.arcgis.com https://services1.arcgis.com "
+            + "https://spatial.planning.vic.gov.au "
             + "https://spatial-gis.information.qld.gov.au https://services-ap1.arcgis.com https://services.arcgis.com; "
             + "object-src 'none'; frame-src 'none'; base-uri 'none'";
     private WebView webView;
@@ -56,7 +59,7 @@ public final class MainActivity extends Activity {
 
     private static String assetType(String path) {
         if ("/index.html".equals(path)) return "text/html";
-        if ("/credits.txt".equals(path)) return "text/plain";
+        if ("/credits.txt".equals(path) || "/privacy.txt".equals(path)) return "text/plain";
         if (path != null && path.matches("/assets/[A-Za-z0-9_-]+\\.(css|js)")) {
             return path.endsWith(".js") ? "text/javascript" : "text/css";
         }

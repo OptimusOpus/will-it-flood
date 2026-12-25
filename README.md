@@ -1,13 +1,26 @@
 # Will It Flood?
-<img width="1280" height="800" alt="image" src="https://github.com/user-attachments/assets/3cf8add4-70d4-4ea1-94b8-20ff33290e49" />
-<img width="1280" height="800" alt="image" src="https://github.com/user-attachments/assets/63ff9d7e-3fc1-49c8-b3b5-ffe9fc8c6e50" />
-A Chrome extension for checking flood mapping in Brisbane, Logan, Ipswich and the Gold Coast, Queensland. Enter a street address or lot and plan in the toolbar popup. If several properties match, choose the property you want. An address lookup checks the current lots linked by the relevant property or address register. A lot-and-plan lookup checks the specified lot. Each council’s result uses its own map terminology.
+
+Check official flood maps for a street address or lot and plan in **Greater Sydney**, **metropolitan Melbourne** or **South East Queensland**. The Chrome extension and personal Android build use the same public data. A result describes the land and the maps checked. It cannot tell you whether water will reach a building or apartment, or provide emergency warnings.
+
+| Search area | Coverage | What the app checks |
+| --- | --- | --- |
+| Greater Sydney | [33 councils](https://www.planning.nsw.gov.au/plans-in-nsw/the-sydney-plan/frequently-asked-questions) | NSW SES modelled and historical flood extents, study coverage, NSW flood planning maps and the separate Georges River map in its eight council areas |
+| Metropolitan Melbourne | [31 metropolitan councils](https://www.viccouncils.asn.au/find-your-council/council-map) | Current flood overlays, the Urban Floodway Zone and the relevant catchment’s 1% annual chance flood extent |
+| South East Queensland | Brisbane, Logan, Ipswich and Gold Coast | Council and state layers described below, with individual council filters |
+
+Address coverage is broader than flood study coverage. **Limited flood mapping here** means the statewide map marks some or all of the site as missing information. **No overlap** applies only to the layers checked. Flooding is still possible in either case. When a service fails, the popup names the missing check and keeps any verified findings.
 
 ## Install from the Chrome Web Store
 
-Install **[Will It Flood? on the Chrome Web Store](https://chromewebstore.google.com/detail/will-it-flood/baehbpjhogeneifjkpjolgecglmlngjm)** (available in Australia).
+[Will It Flood? on the Chrome Web Store](https://chromewebstore.google.com/detail/will-it-flood/baehbpjhogeneifjkpjolgecglmlngjm) is available in Australia. To use changes in this checkout before release, [build from source](#build-from-source) and load the local extension.
 
+<details>
+<summary>Earlier Queensland release screenshots</summary>
 
+<img width="1280" height="800" alt="image" src="https://github.com/user-attachments/assets/3cf8add4-70d4-4ea1-94b8-20ff33290e49" />
+<img width="1280" height="800" alt="image" src="https://github.com/user-attachments/assets/63ff9d7e-3fc1-49c8-b3b5-ffe9fc8c6e50" />
+
+</details>
 
 ## Load or reload locally in Chrome
 
@@ -20,12 +33,23 @@ The extension queries public services directly. It needs an internet connection 
 
 ## Install on an Android phone
 
-Copy `dist-zip/will-it-flood-android.apk` to the phone, open the file in **Files** or **Downloads**, and tap **Install**. If Android asks, allow that file manager to install this app. Open **Will It Flood?** from the app drawer and type or paste an address. This standalone app uses the same council lookups and opens official reports in your browser. Automatic listing prefill is available in the desktop Chrome extension.
+Copy `dist-zip/will-it-flood-android.apk` to the phone, open the file in **Files** or **Downloads**, and tap **Install**. If Android asks, allow that file manager to install this app. Open **Will It Flood?** from the app drawer and type or paste an address. This standalone app uses the same property lookups and opens official reports in your browser. Automatic listing prefill is available in the desktop Chrome extension.
 
 ## Try a property
 
+Leave **All areas** selected, enter a full address, then choose **Check flood mapping**. A state or postcode directs a street address to just that state. Without either, all supported regions can receive the search. You can also select a metro area, all four Queensland councils or a single Queensland council. If several records match, choose the correct property. Use **Change address** to edit the search.
+
+The Sydney and Melbourne examples below were checked on 25 December 2026. Live records can change.
+
 | Search for | What to look for |
 | --- | --- |
+| **1 Botany Road, Waterloo NSW 2017** | NSW records show **1–3 Botany Road**. The 1% annual chance and probable maximum flood maps both overlap the site. |
+| **77 Macquarie Street, Windsor NSW 2756** | The two modelled extents and the historical flood extent overlap the property. |
+| **1 George Street, Lidcombe NSW 2141** | NSW SES marks a gap in study coverage. The result links to Cumberland’s local information and studies. |
+| **103 Central Avenue, Chipping Norton NSW 2170** | The Georges River map shows potential flooding. The separate statewide study gap remains visible. |
+| **1 Navigator Street, Maribyrnong VIC 3032** | The Land Subject to Inundation Overlay and Melbourne Water’s 1% waterway flood extent both overlap the land. [Open the VicPlan property report](https://spatial.planning.vic.gov.au/report?pfi=1741286&Type=Property&source=vicplan). |
+| **1 Raven Lane, Maribyrnong VIC 3032** | The planning and 1% flood extent checks completed without an overlap. |
+| **250 Elizabeth Street, Melbourne VIC 3000** | Vicmap links the building to a shared site at 222–260 Elizabeth Street. The site has a Special Building Overlay (SBO2) and intersects the 1% underground drainage flood extent. |
 | **11 Nicholas Street, Ipswich QLD 4305** | The Nicholas Street Precinct has three current Council property records at this address. Choose **1SP349831** for a January 2011 historical extent intersection. The two checked extents had no overlap on **3SP349831** or **4SP349831** on 24 November 2026. [Council land record](https://developmenti.ipswich.qld.gov.au/Home/PropertyDetailsView?landNumber=197723) |
 | **16 Merle Finimore Avenue, Ipswich QLD 4305** | Queens Park, **1SP154140**. Both historical extent checks completed with no intersection on 24 November 2026. [Council land record](https://developmenti.ipswich.qld.gov.au/Home/PropertyDetailsView?landNumber=144688) |
 | **135 Bundall Road, Surfers Paradise QLD 4217** | Gold Coast Civic Chamber, **4SP148594**. On 24 November 2026 the flood planning map returned **3.108 m AHD** for the Designated Flood Level and all six modelled depth bands across the lot, from **<30cm** to **>2.0m**. [Council meeting location](https://www.goldcoast.qld.gov.au/Council/Council-meetings) |
@@ -34,9 +58,31 @@ Copy `dist-zip/will-it-flood-android.apk` to the phone, open the file in **Files
 | **12 Cardwell Court, Meadowbrook QLD 4131** | Riverdale Park, lot **997SP104713**. On 24 November 2026 different parts of the lot intersected high, moderate and low risk areas. Both the river and creek results showed a 20% annual-chance scenario. [Council park directory](https://www.logan.qld.gov.au/community/parks-and-gardens/holding-an-event-in-a-park) |
 | **119 Lamington Street, New Farm** | Brisbane Powerhouse, lot **2RP210504**. The January 2011 river level is 3.0 m AHD. Council estimates minimum ground at 3.4 m AHD. The popup links to the FloodWise report. |
 
-Choose **Check flood mapping**, or paste the lot and plan directly. **Change address** returns to the search. By default all four areas are searched. You can also select one council. If a register is unavailable, you can confirm a returned parcel or retry the search.
+On a supported realestate.com.au or Domain listing in NSW, Victoria or Queensland, the Chrome popup can suggest the address from the tab title. Check it before submitting. Manual entry works on any tab.
 
-On an individual Queensland realestate.com.au or Domain listing, the popup can prefill the address from the tab title. Check the prefilled address and submit it. Manual entry works from any tab.
+## Reading a Greater Sydney result
+
+[NSW Spatial Services](https://portal.spatial.nsw.gov.au/server/rest/services/NSW_Land_Parcel_Property_Theme/MapServer) supplies the property or lot outline. The app checks the council, suburb and supplied postcode against administrative boundaries. Include a unit where the register has one, for example `2/1 George St, Marrickville NSW 2204`. A unit must match the registered address. If an address has no linked outline, try its official lot identifier.
+
+Sydney searches prefer the exact registered address. If you enter a number inside a range, include the street type and suburb. For example, `105/3 Botany Rd, Waterloo NSW 2017` matches `105/1–3 Botany Road`. For ranges spanning more than 40 street numbers, enter the complete range.
+
+For a deposited plan, enter `lot//DPnumber`, `lot/section/DPnumber` or `Lot 1 on DP12345`. A strata plan checks the shared site. For example, `SP68853` resolves to the Waterloo site above. A Queensland lot such as `28SP103292` still searches Queensland.
+
+- [NSW SES Local Flood Insights](https://storymaps.arcgis.com/stories/e4d6136f7fc044d3a63739c2674f291e) supplies the 1% annual chance, probable maximum flood and historical extent maps. The app intersects the property with vector polygons on the device. Historical mapping combines events and does not identify a date or depth. Empty map tiles alone cannot establish study coverage.
+- The statewide **No Flood Information Available** layer marks gaps. Even inside a study area, the public maps may omit hazards such as local overland flow. Check [local flood studies](https://flooddata.ses.nsw.gov.au/) or ask the council. A very large site can exceed the detailed tile limit and return an incomplete check.
+- The [NSW flood planning layer](https://www.planningportal.nsw.gov.au/opendata/dataset/epi-flood) covers selected planning instruments. In the eight councils on the [SES Georges River map](https://www.arcgis.com/apps/mapviewer/index.html?webmap=34109d3c49c34fbbbc5dce408f12b80e), the app also checks that map’s 2021 potential flooding layer. A local overlap can appear alongside a statewide data gap.
+
+## Reading a metropolitan Melbourne result
+
+[Vicmap Address](https://www.land.vic.gov.au/maps-and-spatial/spatial-data/vicmap-catalogue/vicmap-address) and Vicmap Property link the street address to an active property polygon in a metropolitan council. Include the apartment number for a unit search. For a shared site, the registered base can have another frontage. The popup displays that address when available. Use the standard parcel identifier, for example `1\PS700001` or `Lot 1 on PS700001`, to check a specific surveyed parcel.
+
+The app checks gazetted **Land Subject to Inundation** (LSIO), **Special Building** (SBO), **Floodway** (FO) and **Rural Floodway** (RFO) overlays, including schedule numbers, and the **Urban Floodway Zone** (UFZ). These are planning controls. They do not give an annual probability, flood depth or floor level. Edge-only contact is shown separately. A missing zone record leaves the check incomplete.
+
+The app separately checks the [1% annual chance flood extent](https://spatial.planning.vic.gov.au/server/rest/services/planning_flood_control/MapServer/2) for the catchment beneath the property. For [Melbourne Water](https://spatial.planning.vic.gov.au/server/rest/services/planning_flood_control/MapServer/11), it separates waterway, underground drainage and coastal extents under existing conditions. It excludes future climate scenarios. A 1% event has a one-in-100 chance of being reached or exceeded in a given year. The mapped extent describes the land. It cannot establish the probability of water entering a specific building. Study coverage varies. [Melbourne Water’s guide to annual chance](https://www.melbournewater.com.au/about/publications/news/what-1-100-year-flood-event)
+
+The planning report PDF uses the matched property or parcel identifier. Its planning controls can differ from the flood extent map. Confirm the location in [VicPlan](https://www.planning.vic.gov.au/planning-schemes/using-vicplan) and see [Melbourne Water’s guide to flood planning controls](https://www.melbournewater.com.au/building-and-works/flooding-information-and-advice/flood-planning-controls-explained).
+
+## Reading a Queensland result
 
 For a property with several lots, the popup summarises the findings across the holding. Expand a lot to see its result. A missing assessment appears separately. For a Brisbane strata address, a separate **Common property** entry shows the scheme land when Council confirms a current common lot.
 
@@ -78,9 +124,7 @@ Council lists the Beenleigh example as a public service centre. Queensland’s l
 
 ## Data and privacy
 
-See the [Chrome extension privacy policy](PRIVACY.md) for the information used in a lookup and the services that receive it.
-
-The popup reads the active tab’s title and URL locally to prefill supported listings. Submitting a search sends address components or the lot and plan to the data services for the selected areas. Brisbane uses `data.brisbane.qld.gov.au`. Logan uses `services5.arcgis.com` for address and parcel records and `arcgis.lcc.wspdigital.com` for parcel intersections with flood mapping. Ipswich uses the Development.i host `web-prod-geoserver-icc-e-01.azurewebsites.net`. Ipswich and the Gold Coast use `spatial-gis.information.qld.gov.au` for Queensland records. Gold Coast flood layers use `services.arcgis.com` and `services-ap1.arcgis.com`. The new data services support cross-origin requests, so Chrome needs no additional host permissions. Opening a property-specific link sends its land, lot or property identifier to the official site. The extension keeps no search history.
+The popup reads the active tab’s title and URL locally for listing prefill. Only submitting the search sends property details to public map services. The popup keeps no search history. The [privacy policy](PRIVACY.md) lists the hosts, data sent and search-area rules. Both packages include this notice and [source credits](chrome-extension/public/credits.txt). The additional services support cross-origin requests, so the extension needs no new Chrome host permissions.
 
 The State of Queensland supplies the cadastral and state address records and publishes FloodLines, including 1974 source mapping from Ipswich and Brisbane City Councils. Australia Post and Geoscape supply the postcode boundaries. Ipswich City Council supplies Development.i records. City of Gold Coast supplies the flood planning map data. [Queensland FloodLines dataset and CC BY 4.0 licence](https://www.data.qld.gov.au/dataset/flood-extent-series) · [Packaged credits and source layers](chrome-extension/public/credits.txt)
 
@@ -90,7 +134,7 @@ Brisbane parcel boundaries are © Brisbane City Council and © State of Queensla
 
 - [Property address locations](https://data.brisbane.qld.gov.au/explore/dataset/property-address-locations/)
 - [Property boundaries — Parcel](https://data.brisbane.qld.gov.au/explore/dataset/property-boundaries-parcel/)
-- [Flood awareness property parcel metrics](https://data.brisbane.qld.gov.au/explore/dataset/flood-awareness-property-parcel-metrics/)
+- [Flood awareness property parcel metrics](https://brisbane.hub.arcgis.com/maps/b5dd1159f3024397b8035239216fed1a_0)
 - [Council’s metric definitions](https://data.brisbane.qld.gov.au/explore/dataset/flood-awareness-property-parcel-metrics-reference/)
 
 ## Build from source
@@ -104,6 +148,6 @@ pnpm build
 
 This writes the unpacked extension to `dist/`. Run `pnpm zip` to rebuild it and create `dist-zip/will-it-flood.zip`.
 
-For a personal Android APK, run `pnpm build` followed by `bash android/build.sh`. The script uses a JDK, Android SDK Platform 36, Android Build Tools 35.0.0 and the local Android debug signing key. It writes `dist-zip/will-it-flood-android.apk`.
+For a personal Android APK, run `pnpm build` followed by `bash android/build.sh`. The script uses a JDK, Android SDK Platform 36, Android Build Tools 35.0.0 and the local Android debug signing key. It checks the standard macOS and Linux SDK directories. Set `ANDROID_HOME` for a custom location. It writes `dist-zip/will-it-flood-android.apk`.
 
-Run `pnpm test` for the lookup and listing tests, `pnpm type-check` for TypeScript, `pnpm lint` for ESLint, and `pnpm e2e` to exercise the packaged popup in Chrome for Testing. Set `E2E_LIVE_COUNCIL=true` to include live checks in all four areas, including the Nicholas Street Precinct, Gold Coast Civic Chamber, Brisbane Powerhouse and Beenleigh Customer Service Centre. On Ubuntu where Chrome for Testing needs the installed Chrome sandbox, run `CHROME_DEVEL_SANDBOX=/opt/google/chrome/chrome-sandbox E2E_LIVE_COUNCIL=true pnpm e2e`.
+Run `pnpm test` for the lookup and listing tests, `pnpm type-check` for TypeScript, `pnpm lint` for ESLint, and `pnpm e2e` to exercise the packaged popup in Chrome for Testing. Set `E2E_LIVE_COUNCIL=true` to include live checks in Sydney, Melbourne and all four Queensland council areas. The tests use public services and require an internet connection. On Ubuntu where Chrome for Testing needs the installed Chrome sandbox, run `CHROME_DEVEL_SANDBOX=/opt/google/chrome/chrome-sandbox E2E_LIVE_COUNCIL=true pnpm e2e`.

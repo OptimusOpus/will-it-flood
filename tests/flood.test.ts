@@ -5,13 +5,19 @@ import { test } from 'node:test';
 const lot = '28SP103292';
 const parcelResponse = (metrics: [string, string][], lotplan = lot) =>
   Response.json({
-    total_count: metrics.length,
-    results: metrics.map(([metric, value]) => ({ lotplan, metric, value })),
+    objectIdFieldName: 'OBJECTID',
+    fields: ['LOTPLAN', 'METRIC', 'VALUE'].map(name => ({ name })),
+    features: metrics.map(([METRIC, VALUE]) => ({ attributes: { LOTPLAN: lotplan, METRIC, VALUE } })),
   });
 
 test('returns the highest flagged likelihood for each source and keeps overland flow distinct', async context => {
-  context.mock.method(globalThis, 'fetch', async (url: URL, init: RequestInit) => {
-    assert.equal(url.searchParams.get('refine'), `lotplan:${lot}`);
+  context.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
+    assert.match(url, /services2\.arcgis\.com\/.*\/FAM_Property_Parcel_Metrics\/FeatureServer\/0\/query$/);
+    assert.equal(init.method, 'POST');
+    const body = init.body as URLSearchParams;
+    assert.equal(body.get('where'), `LOTPLAN='${lot}'`);
+    assert.equal(body.get('outFields'), 'LOTPLAN,METRIC,VALUE');
+    assert.equal(body.get('returnGeometry'), 'false');
     assert.equal(init.credentials, 'omit');
     return parcelResponse([
       ['FL_VLOW_RIVER', '1'],
@@ -118,11 +124,13 @@ test('distinguishes absent mapping flags from missing and out-of-bounds parcel d
 test('rejects failed, incomplete and mismatched council responses', async context => {
   const fetch = context.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 503 }));
   await assert.rejects(lookupFlood(lot));
-  fetch.mock.mockImplementation(async () => Response.json({ total_count: 1, results: [] }));
+  fetch.mock.mockImplementation(async () => Response.json({ features: [] }));
   await assert.rejects(lookupFlood(lot));
   fetch.mock.mockImplementation(async () =>
-    Response.json({ total_count: 1, results: [{ lotplan: 'OTHER', metric: 'MIN_GROUND_RL', value: '74.9' }] }),
+    Response.json({ ...(await parcelResponse([['MIN_GROUND_RL', '74.9']]).json()), exceededTransferLimit: true }),
   );
+  await assert.rejects(lookupFlood(lot));
+  fetch.mock.mockImplementation(async () => parcelResponse([['MIN_GROUND_RL', '74.9']], 'OTHER'));
   await assert.rejects(lookupFlood(lot));
   fetch.mock.mockImplementation(async () => parcelResponse([['FL_HIGH_CREEK', 'unknown']]));
   await assert.rejects(lookupFlood(lot));

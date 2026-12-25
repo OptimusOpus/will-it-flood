@@ -1,5 +1,5 @@
 import './Popup.css';
-import { AddressSearchError } from './address-input';
+import { AddressSearchError, titleCase } from './address-input';
 import { FLOOD_DATA_URL, FLOOD_MAP_URL } from './flood';
 import { getListingAddress } from './listing';
 import { LOGAN_MAP_URL } from './logan-flood';
@@ -20,6 +20,23 @@ type View =
   | { kind: 'loading'; candidate: PropertyCandidate }
   | { kind: 'result'; candidate: PropertyCandidate; lots: LotAssessment[] }
   | { kind: 'error'; candidate?: PropertyCandidate; message?: string };
+
+const areaLabel = (candidate: PropertyCandidate) => {
+  const parcel = candidate.parcels[0];
+  if (parcel.council === 'sydney') return 'Greater Sydney · ' + titleCase(parcel.lga);
+  if (parcel.council === 'melbourne') return 'Melbourne metro · ' + parcel.lga;
+  return councilNames[parcel.council];
+};
+
+const propertyLabel = ({ parcels }: PropertyCandidate) => {
+  if (parcels.length > 1) return parcels.length + ' lots';
+  const parcel = parcels[0];
+  if (parcel.council === 'melbourne' && parcel.sharedSite) return 'Shared site · ' + parcel.propertyId;
+  if (!parcel.lotPlan && 'propertyId' in parcel) return 'Property ' + parcel.propertyId;
+  if (parcel.council === 'sydney' && parcel.lotPlan?.startsWith('//SP'))
+    return 'Shared site · ' + parcel.lotPlan.slice(2);
+  return 'Lot/plan ' + parcel.lotPlan;
+};
 
 const Popup = () => {
   const [area, setArea] = useState<SearchArea>('all');
@@ -118,12 +135,13 @@ const Popup = () => {
   const candidate = 'candidate' in view ? view.candidate : undefined;
   const showSearch = !candidate;
   const displayedArea = candidate?.council ?? area;
+  const showQueensland = displayedArea === 'all' || displayedArea === 'seq';
   const isResult = view.kind === 'result';
 
   return (
     <>
       <header className="masthead">
-        <p>South East Queensland</p>
+        <p>South East Qld · Sydney · Melbourne</p>
         <h1>Will it flood?</h1>
       </header>
       <main>
@@ -139,11 +157,16 @@ const Popup = () => {
                   setArea(event.target.value as SearchArea);
                   setView({ kind: 'idle' });
                 }}>
-                <option value="all">All four councils</option>
-                <option value="brisbane">Brisbane only</option>
-                <option value="logan">Logan only</option>
-                <option value="ipswich">Ipswich only</option>
-                <option value="gold-coast">Gold Coast only</option>
+                <option value="all">All areas</option>
+                <option value="sydney">Greater Sydney</option>
+                <option value="melbourne">Metropolitan Melbourne</option>
+                <optgroup label="South East Queensland">
+                  <option value="seq">All four Qld councils</option>
+                  <option value="brisbane">Brisbane only</option>
+                  <option value="logan">Logan only</option>
+                  <option value="ipswich">Ipswich only</option>
+                  <option value="gold-coast">Gold Coast only</option>
+                </optgroup>
               </select>
             </div>
             <label className="field-label" htmlFor="property">
@@ -161,13 +184,15 @@ const Popup = () => {
                   changeQuery(event.currentTarget.value);
                 }}
                 placeholder={
-                  area === 'all'
+                  area === 'all' || area === 'seq'
                     ? 'e.g. 119 Lamington Street, New Farm'
                     : {
                         brisbane: 'e.g. 119 Lamington Street, New Farm',
                         logan: 'e.g. 105 George Street, Beenleigh',
                         ipswich: 'e.g. 11 Nicholas Street, Ipswich',
                         'gold-coast': 'e.g. 135 Bundall Road, Surfers Paradise',
+                        sydney: 'e.g. 1 Botany Rd, Waterloo',
+                        melbourne: 'e.g. 1 Navigator St, Maribyrnong',
                       }[area]
                 }
                 required
@@ -179,7 +204,8 @@ const Popup = () => {
               {fromListing
                 ? 'Address from this listing’s title. Check it before searching.'
                 : 'Enter a street address with suburb, or a lot and plan.'}{' '}
-              Searching sends the property details to public data services for the selected areas.
+              {area === 'all' ? 'Include a state or postcode to search just that state. ' : ''}
+              Searching sends property details to the selected public data services.
             </p>
             <button className="primary" type="submit" disabled={view.kind === 'searching'}>
               {view.kind === 'searching'
@@ -197,16 +223,12 @@ const Popup = () => {
         )}
         {candidate && (
           <div className="property">
-            <p className="eyebrow">{councilNames[candidate.council]}</p>
+            <p className="eyebrow">{areaLabel(candidate)}</p>
             <h2 ref={heading} tabIndex={-1} aria-describedby={isResult ? 'finding-title' : undefined}>
               {candidate.label}
             </h2>
             <div className="property-meta">
-              <span>
-                {candidate.parcels.length === 1
-                  ? `Lot/plan ${candidate.parcels[0].lotPlan}`
-                  : `${candidate.parcels.length} lots`}
-              </span>
+              <span>{propertyLabel(candidate)}</span>
               <button className="text-action" type="button" onClick={editAddress}>
                 Change address
               </button>
@@ -226,13 +248,11 @@ const Popup = () => {
                     <span>
                       {item.label}
                       <small>
-                        {councilNames[item.council]} ·{' '}
+                        {areaLabel(item)} ·{' '}
                         {item.parcels[0].council === 'ipswich' &&
                           item.parcels[0].landNumber &&
                           `Property ${item.parcels[0].propertyId} · `}
-                        {item.parcels.length === 1
-                          ? `Lot/plan ${item.parcels[0].lotPlan}`
-                          : `${item.parcels.length} lots`}
+                        {propertyLabel(item)}
                       </small>
                     </span>
                     <span aria-hidden="true">→</span>
@@ -253,7 +273,12 @@ const Popup = () => {
             <h2>No matching property</h2>
             <p>
               Check the street number and suburb, or try a lot and plan. The search covers{' '}
-              {area === 'all' ? 'Brisbane, Logan, Ipswich and Gold Coast' : `the ${councilNames[area]} area`}.
+              {area === 'all'
+                ? 'Greater Sydney, metropolitan Melbourne, Brisbane, Logan, Ipswich and the Gold Coast'
+                : area === 'seq'
+                  ? 'Brisbane, Logan, Ipswich and the Gold Coast'
+                  : councilNames[area]}
+              .
             </p>
           </section>
         )}
@@ -283,12 +308,12 @@ const Popup = () => {
       <footer>
         <p className="footer-label">Official sources</p>
         <div className="footer-links">
-          {(displayedArea === 'all' || displayedArea === 'brisbane') && (
+          {(showQueensland || displayedArea === 'brisbane') && (
             <a href={FLOOD_MAP_URL} target="_blank" rel="noreferrer">
               Brisbane Flood Awareness Map <span aria-hidden="true">↗</span>
             </a>
           )}
-          {(displayedArea === 'all' || displayedArea === 'logan') && !isResult && (
+          {(showQueensland || displayedArea === 'logan') && !isResult && (
             <a href={LOGAN_MAP_URL} target="_blank" rel="noreferrer">
               Logan Flood Portal <span aria-hidden="true">↗</span>
             </a>
@@ -305,7 +330,9 @@ const Popup = () => {
           )}
           {Object.entries(regionalMaps).map(
             ([council, map]) =>
-              (displayedArea === council || displayedArea === 'all') && (
+              (displayedArea === council ||
+                displayedArea === 'all' ||
+                (displayedArea === 'seq' && (council === 'ipswich' || council === 'gold-coast'))) && (
                 <a key={council} href={map.url} target="_blank" rel="noreferrer">
                   {map.name} <span aria-hidden="true">↗</span>
                 </a>
@@ -324,7 +351,7 @@ const Popup = () => {
           <a href="./credits.txt" target="_blank" rel="noreferrer">
             Data credits
           </a>
-          <a href="https://github.com/OptimusOpus/will-it-flood/blob/main/PRIVACY.md" target="_blank" rel="noreferrer">
+          <a href="./privacy.txt" target="_blank" rel="noreferrer">
             Privacy policy
           </a>
         </div>

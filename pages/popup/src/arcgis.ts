@@ -21,8 +21,10 @@ const queryFeatures = async (
   }
   const features: Feature[] = page.features;
   const fields = params.outFields.split(',');
+  // Hosted feature services sometimes omit fields on a successful empty page.
+  const idField = fields.includes('FID') ? 'FID' : 'OBJECTID';
   if (
-    (!(allowEmptyFeatureService && features.length === 0 && page.objectIdFieldName === 'OBJECTID') &&
+    (!(allowEmptyFeatureService && features.length === 0 && page.objectIdFieldName === idField) &&
       !fields.every(field => page.fields?.some((entry: { name: string }) => entry?.name === field))) ||
     !features.every(feature => feature?.attributes && fields.every(field => Object.hasOwn(feature.attributes, field)))
   ) {

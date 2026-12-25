@@ -5,7 +5,13 @@ set -euo pipefail
 android_dir="$(cd "$(dirname "$0")" && pwd)"
 project_dir="$(dirname "$android_dir")"
 popup="$project_dir/dist"
-sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
+sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+if [[ -z "$sdk" ]]; then
+  sdk="$HOME/Android/Sdk"
+  if [[ -d "$HOME/Library/Android/sdk" ]]; then
+    sdk="$HOME/Library/Android/sdk"
+  fi
+fi
 build_tools="$sdk/build-tools/35.0.0"
 android_jar="$sdk/platforms/android-36/android.jar"
 debug_key="${ANDROID_USER_HOME:-$HOME/.android}/debug.keystore"
@@ -23,7 +29,7 @@ fi
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/assets" "$work/res/drawable-nodpi" "$work/classes" "$work/gen"
-cp "$popup/index.html" "$popup/credits.txt" "$work/assets/"
+cp "$popup/index.html" "$popup/credits.txt" "$popup/privacy.txt" "$work/assets/"
 cp -R "$popup/assets" "$work/assets/"
 cp "$popup/icon-128.png" "$work/res/drawable-nodpi/icon.png"
 # Desktop Chrome fixes its popup width. Use the phone's viewport for the APK.

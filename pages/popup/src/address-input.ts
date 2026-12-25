@@ -11,6 +11,7 @@ for (const forms of [
   'Corso CSO',
   'Court CT',
   'Crescent CRES CR',
+  'Crossing XING',
   'Drive DR',
   'Esplanade ESP',
   'Freeway FWY FRWY',
@@ -18,6 +19,9 @@ for (const forms of [
   'Highway HWY',
   'Island ISL',
   'Lane LN',
+  'Link',
+  'Mall',
+  'Mews',
   'Motorway MWY',
   'Outlook OTLK',
   'Parade PDE',
@@ -30,6 +34,7 @@ for (const forms of [
   'Square SQ',
   'Street ST',
   'Terrace TCE',
+  'Track TRK',
   'Walk',
   'Way',
 ]) {
@@ -48,11 +53,45 @@ const directions: Record<string, string> = {
   WEST: 'West',
 };
 const titleCase = (value: string) => value.toLowerCase().replace(/\b[a-z]/g, letter => letter.toUpperCase());
-type LotInput = { lotPlan: string; loganDescriptors: string[] };
+type State = 'NSW' | 'VIC' | 'QLD';
+const states: Record<string, State> = {
+  NSW: 'NSW',
+  'NEW SOUTH WALES': 'NSW',
+  VIC: 'VIC',
+  VICTORIA: 'VIC',
+  QLD: 'QLD',
+  QUEENSLAND: 'QLD',
+};
+const postcodeStates = new Map<string, State>([
+  ['2', 'NSW'],
+  ['3', 'VIC'],
+  ['4', 'QLD'],
+]);
+type LotInput = {
+  lotPlan: string;
+  lot: string;
+  plan: string;
+  section?: string;
+  state?: State;
+  loganDescriptors: string[];
+};
 
 const lotPlanInput = (query: string): LotInput | null => {
+  // NSW lot/section/plan uses two slashes even when the section is absent.
+  const deposited = /^([A-Z\d]{1,8})\/([A-Z\d]{0,8})\/(DP\d{1,9})$/.exec(query);
+  if (deposited) {
+    const [, lot, section, plan] = deposited;
+    return { lot, plan, section: section || undefined, state: 'NSW', lotPlan: query, loganDescriptors: [] };
+  }
+  const strata = /^(?:\/\/)?(SP\d{1,9})$/.exec(query);
+  if (strata) return { lot: '', plan: strata[1], state: 'NSW', lotPlan: '//' + strata[1], loganDescriptors: [] };
+  const spi = /^([A-Z\d]{1,10})\\([A-Z]{1,3}\d{1,9}[A-Z]?)$/.exec(query);
+  if (spi) return { lot: spi[1], plan: spi[2], state: 'VIC', lotPlan: query, loganDescriptors: [] };
   // A street name followed by a postcode can look like a spaced lot/plan.
-  if (query.includes(' ') && !/^(?:(?:PT|BAL) )?LOT |^[A-Z] |\bON\b|\b(?:SP|RP|BUP|GTP|SL|AP)\s*\d/.test(query)) {
+  if (
+    query.includes(' ') &&
+    !/^(?:(?:PT|BAL) )?LOT |^[A-Z] |\bON\b|\b(?:SP|RP|BUP|GTP|SL|AP|DP|PS|LP|TP)\s*\d/.test(query)
+  ) {
     return null;
   }
   const explicit = /^(?:(?:(PT|BAL) )?LOT )?(CP|\d+[A-Z]?|[A-Z])(?: ON |\s*\/\s*| )([A-Z]{1,6})\s*(\d{1,9})$/.exec(
@@ -68,7 +107,14 @@ const lotPlanInput = (query: string): LotInput | null => {
   const descriptors = [format(lot, plan)];
   // In 2ARP123, A may belong to lot 2A or to the plan prefix.
   if (!explicit && /^\d+$/.test(lot) && plan.length > 1) descriptors.push(format(lot + plan[0], plan.slice(1)));
-  return { lotPlan: qualifier ? descriptors[0] : lot + plan + number, loganDescriptors: descriptors };
+  const state = plan === 'DP' ? 'NSW' : ['PS', 'LP', 'TP'].includes(plan) ? 'VIC' : undefined;
+  return {
+    lot,
+    plan: plan + number,
+    state,
+    lotPlan: qualifier ? descriptors[0] : lot + plan + number,
+    loganDescriptors: descriptors,
+  };
 };
 
 type StreetAddress = {
@@ -77,6 +123,7 @@ type StreetAddress = {
   upperHouse?: string;
   words: string[];
   postcode?: string;
+  state?: State;
 };
 
 const parseAddress = (input: string): StreetAddress | LotInput => {
@@ -90,7 +137,21 @@ const parseAddress = (input: string): StreetAddress | LotInput => {
     .trim()
     .replace(/\s+AUSTRALIA$/, '');
   const postal = /\s+(\d{4})$/.exec(cleaned);
-  const withoutState = cleaned.slice(0, postal?.index ?? cleaned.length).replace(/\s+(?:QLD|QUEENSLAND)$/, '');
+  const street = cleaned.slice(0, postal?.index ?? cleaned.length);
+  const region = /\s+(NSW|NEW SOUTH WALES|VIC|VICTORIA|QLD|QUEENSLAND)$/.exec(street);
+  const withoutState = street.slice(0, region?.index ?? street.length);
+  const fromName = region ? states[region[1]] : undefined;
+  const fromPostcode = postal ? postcodeStates.get(postal[1][0]) : undefined;
+  if (fromName && !postal) {
+    const parcel = lotPlanInput(withoutState);
+    if (parcel) {
+      if (parcel.state && parcel.state !== fromName)
+        throw new AddressSearchError('Check the state and lot or plan format.');
+      return { ...parcel, state: fromName };
+    }
+  }
+  if (postal && (!fromPostcode || (fromName && fromPostcode !== fromName)))
+    throw new AddressSearchError('Check the state and postcode. Supported areas are in NSW, Victoria and Queensland.');
   const parts =
     /^(?:(?:UNIT|APARTMENT|APT|FLAT|TOWNHOUSE)\s+([A-Z0-9]+(?:\s*-\s*[A-Z0-9]+)?)(?:\s*\/\s*|\s+)|([A-Z0-9]+(?:\s*-\s*[A-Z0-9]+)?)\s*\/\s*)?(\d+[A-Z]?)(?:\s*-\s*(\d+[A-Z]?))?\s+([A-Z0-9' -]+)$/.exec(
       withoutState,
@@ -101,7 +162,7 @@ const parseAddress = (input: string): StreetAddress | LotInput => {
   const unit = (namedUnit || slashUnit)?.replace(/\s/g, '');
   const words = remainder.trim().split(/\s+/);
   if (words.length > 14) throw new AddressSearchError('Use just the street address, suburb and postcode.');
-  return { unit, house, upperHouse, words, postcode: postal?.[1] };
+  return { unit, house, upperHouse, words, postcode: postal?.[1], state: fromName ?? fromPostcode };
 };
 
 const matchesNumber = (requested: string, published: string, kind: 'house' | 'unit') => {
@@ -134,4 +195,4 @@ const streetLocations = (words: string[]) =>
   });
 
 export { streetLocations, AddressSearchError, directions, matchesNumber, parseAddress, streetTypes, titleCase };
-export type { StreetAddress };
+export type { LotInput, State, StreetAddress };

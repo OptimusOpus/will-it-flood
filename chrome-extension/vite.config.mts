@@ -1,5 +1,6 @@
 import manifest from './manifest';
 import { defineConfig } from 'vite';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const projectRoot = resolve(import.meta.dirname, '..');
@@ -15,6 +16,9 @@ export default defineConfig({
       name: 'extension-manifest',
       generateBundle() {
         this.emitFile({ type: 'asset', fileName: 'manifest.json', source: JSON.stringify(manifest, null, 2) });
+        const policy = resolve(projectRoot, 'PRIVACY.md');
+        this.addWatchFile(policy);
+        this.emitFile({ type: 'asset', fileName: 'privacy.txt', source: readFileSync(policy, 'utf8') });
       },
     },
   ],

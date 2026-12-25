@@ -27,15 +27,17 @@
 <h2>Store listing</h2>
 <dl><dt>Name and summary</dt><dd>Google takes these from the uploaded package.</dd><dt>Category</dt><dd>Tools</dd><dt>Language</dt><dd>English</dd></dl>
 <h3>Detailed description</h3>
-<div class="value">Look up a property in Brisbane, Logan, Ipswich or the Gold Coast and see what public flood maps record for its land. Search by street address and suburb, or enter a Queensland lot and plan.
+<div class="value">Look up a property in Greater Sydney, metropolitan Melbourne, Brisbane, Logan, Ipswich or the Gold Coast and see what public flood maps record for its land. Search by street address and suburb, or enter a lot and plan. Add the state or postcode to search only that state. A street address without either can go to all supported regions when All areas is selected.
 
 If you open Will It Flood? on a supported Domain or realestate.com.au listing, it reads the active tab’s URL and title on your device to suggest the address. Check or edit it before searching. Choosing “Check flood mapping” sends the property details to public data services for the areas you select.
 
+Sydney results show NSW SES modelled and historical flood extents and relevant planning information. The app flags gaps in study coverage, includes separate Georges River mapping where available and links to local sources. Melbourne results show flood overlays, the Urban Floodway Zone and the separate 1% annual chance flood extent where mapped. Open the Victorian planning report for the matched site.
+
 Brisbane results cover river, creek, storm tide and overland flow where council records are available. Logan results show which council flood layers intersect the lot. Ipswich checks the January 1974 and January 2011 historical flood extents. Gold Coast results show modelled flood-depth bands and designated flood levels where published.
 
-For addresses linked to multiple lots, you can inspect the findings lot by lot. Follow the official map or report links for more detail. An incomplete lookup is labelled in the results.
+For Queensland addresses linked to multiple lots, you can inspect the findings lot by lot. Follow the official map or report links for more detail. An incomplete lookup is labelled in the results.
 
-Will It Flood? is an independent tool by Taylor for general flood awareness. Council mapping describes land and may cover only some events. It cannot establish whether water entered a building or provide a live flood warning.</div>
+Will It Flood? is an independent tool by Taylor for general flood awareness. Flood mapping describes land and may cover only some events. It cannot establish whether water entered a building or provide a live flood warning.</div>
 <h3>Graphic assets</h3>
 <p>Use <a href="images/store-icon-128.png">store-icon-128.png</a> for the store icon. Upload the screenshots in this order. The <a href="images/small-promo.png">440 × 280 promotional tile</a> goes in the small promo tile field.</p>
 <div class="screens">
@@ -46,11 +48,11 @@ Will It Flood? is an independent tool by Taylor for general flood awareness. Cou
 <p>The homepage field is optional. For support inquiries, use the public support URL above.</p>
 <h2>Privacy practices</h2>
 <h3>Single purpose</h3>
-<div class="value">Show the published flood mapping for a property the user selects by address or lot and plan in Brisbane, Logan, Ipswich or the Gold Coast.</div>
+<div class="value">Show the published flood mapping for a property the user selects by address or lot and plan in Greater Sydney, metropolitan Melbourne, Brisbane, Logan, Ipswich or the Gold Coast.</div>
 <h3>activeTab justification</h3>
 <div class="value">When the user opens the popup, Will It Flood? uses the active tab’s URL and title locally to recognise a supported Domain or realestate.com.au listing and prefill its property address. The user can edit the address and chooses when to search. The extension does not send the tab URL or full title to a service.</div>
 <h3>Host permission justification</h3>
-<div class="value">The extension queries data.brisbane.qld.gov.au for Brisbane addresses, parcel records and flood metrics. It queries arcgis.lcc.wspdigital.com to check a verified Logan parcel against council flood layers. Access is limited to these two HTTPS hosts. The other public lookup services support cross-origin requests without a Chrome host permission.</div>
+<div class="value">The extension queries data.brisbane.qld.gov.au for Brisbane addresses and parcel records. Brisbane flood metrics use services2.arcgis.com with cross-origin access. It queries arcgis.lcc.wspdigital.com to check a verified Logan parcel against council flood layers. The two requested host permissions cover only the Brisbane address service and the Logan flood service. The other public lookup services support cross-origin requests without a Chrome host permission.</div>
 <h3>Remote code</h3>
 <p>Select <strong>No</strong>. All executable code is in the uploaded ZIP. The extension retrieves mapping records and displays them as data.</p>
 <h3>Data usage</h3>
@@ -63,9 +65,11 @@ Will It Flood? is an independent tool by Taylor for general flood awareness. Cou
 <h2>Test instructions</h2>
 <div class="value">No account or credentials are required. Open the toolbar popup, select Brisbane only, enter 119 Lamington Street, New Farm and choose “Check flood mapping”. The public Brisbane Powerhouse property resolves to lot 2RP210504. Open the FloodWise report from its result.
 
+To check interstate searches, choose All areas and enter 1 Botany Road, Waterloo NSW 2017. Check the modelled flood extents and the NSW SES map link. Try 1 Navigator Street, Maribyrnong VIC 3032 and follow the planning report link.
+
 For the regional workflow, choose “Change address”, select Gold Coast only and search for 135 Bundall Road, Surfers Paradise QLD 4217. The Civic Chamber resolves to lot 4SP148594. Inspect the published depth bands and designated level, then follow the council map link. The popup states when a data service is unavailable. Council records may change.</div>
 <h2>Distribution and review</h2>
-<p>Choose <strong>Public</strong> so people can find the extension in the store. The suggested initial region is <strong>Australia</strong>, where the four council areas are located. The package is free and has no in-app purchases. Complete any account-specific identity or contact fields with your own verified details, then choose <strong>Submit for review</strong>. Leave automatic publishing enabled if you want the listing to go live after approval. <a href="https://developer.chrome.com/docs/webstore/publish">Google’s publishing guide</a></p>
+<p>Choose <strong>Public</strong> so people can find the extension in the store. The suggested initial region is <strong>Australia</strong>, where the supported areas are located. The package is free and has no in-app purchases. Complete any account-specific identity or contact fields with your own verified details, then choose <strong>Submit for review</strong>. Leave automatic publishing enabled if you want the listing to go live after approval. <a href="https://developer.chrome.com/docs/webstore/publish">Google’s publishing guide</a></p>
 </main>
 <script>
   for (const field of document.querySelectorAll('.value')) {

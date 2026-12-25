@@ -5,7 +5,7 @@ const manifest = {
   name: 'Will It Flood?',
   version,
   description:
-    'Check flood mapping for Brisbane, Logan, Ipswich and Gold Coast properties and open the official council map or report.',
+    'Check property flood mapping in South East Queensland, Greater Sydney and metropolitan Melbourne. Open official maps and reports.',
   permissions: ['activeTab'],
   host_permissions: ['https://data.brisbane.qld.gov.au/*', 'https://arcgis.lcc.wspdigital.com/*'],
   action: {

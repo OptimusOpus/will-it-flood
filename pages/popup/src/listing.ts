@@ -15,10 +15,14 @@ const addressFromListing = (url: string, title: string): string | null => {
 
   const text = title.replace(/\s+/g, ' ').trim();
   const match =
-    /^(?:(?:sold|leased)\s*[-:|]\s*)?((?:unit\s+)?\d[^|]{2,150}?,\s*[^|,]+?,?\s+(?:QLD|Queensland)\s+4\d{3})\b/i.exec(
+    /^(?:(?:sold|leased)\s*[-:|]\s*)?((?:unit\s+)?(?:\d|[a-z]\d)[^|]{2,150}?,\s*[^|,]+?,?\s+(?:(?:QLD|Queensland)\s+4|(?:NSW|New South Wales)\s+2|(?:VIC|Victoria)\s+3)\d{3})\b/i.exec(
       text,
     );
-  return match?.[1] ?? null;
+  if (!match) return null;
+  const state = /-(qld|nsw|vic|wa|act|nt|sa|tas)-/i.exec(page.pathname)?.[1].toLowerCase();
+  const prefix = match[1].at(-4);
+  if (state && state !== (prefix === '2' ? 'nsw' : prefix === '3' ? 'vic' : 'qld')) return null;
+  return match[1];
 };
 
 const getListingAddress = async (): Promise<string | null> => {

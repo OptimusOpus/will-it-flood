@@ -1,7 +1,7 @@
 {
   "name": "will-it-flood",
   "version": "0.5.0",
-  "description": "Brisbane, Logan, Ipswich and Gold Coast property flood mapping for Chrome",
+  "description": "Property flood mapping for South East Queensland, Greater Sydney and metropolitan Melbourne",
   "license": "MIT",
   "private": true,
   "sideEffects": false,

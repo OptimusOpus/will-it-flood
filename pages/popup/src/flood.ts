@@ -1,6 +1,8 @@
-const dataset = 'flood-awareness-property-parcel-metrics';
-const recordsUrl = `https://data.brisbane.qld.gov.au/api/explore/v2.1/catalog/datasets/${dataset}/records`;
-const FLOOD_DATA_URL = `https://data.brisbane.qld.gov.au/explore/dataset/${dataset}/`;
+import { queryFeatures, sqlString } from './arcgis';
+
+const layer =
+  'https://services2.arcgis.com/dEKgZETqwmDAh1rP/arcgis/rest/services/FAM_Property_Parcel_Metrics/FeatureServer/0';
+const FLOOD_DATA_URL = 'https://brisbane.hub.arcgis.com/maps/b5dd1159f3024397b8035239216fed1a_0';
 const FLOOD_MAP_URL = 'https://fam.brisbane.qld.gov.au/';
 
 interface FloodResult {
@@ -27,38 +29,21 @@ const likelihoods = [
 ];
 
 const lookupFlood = async (lotPlan: string, signal?: AbortSignal): Promise<FloodResult> => {
-  const url = new URL(recordsUrl);
-  url.search = new URLSearchParams({
-    refine: `lotplan:${lotPlan}`,
-    select: 'lotplan,metric,value',
-    order_by: 'objectid',
-    limit: '100',
-  }).toString();
   const timeout = AbortSignal.timeout(15000);
-  const requestSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
+  const { features } = await queryFeatures(
+    layer,
+    { where: `LOTPLAN=${sqlString(lotPlan)}`, outFields: 'LOTPLAN,METRIC,VALUE', returnGeometry: 'false' },
+    signal ? AbortSignal.any([signal, timeout]) : timeout,
+    true,
+  );
   const metrics = new Map<string, string>();
-  let offset = 0;
-  let total: number;
-  do {
-    url.searchParams.set('offset', String(offset));
-    const response = await fetch(url, { signal: requestSignal, credentials: 'omit' });
-    if (!response.ok) throw new Error('The council flood data service is unavailable.');
-    const page = await response.json();
-    if (!page || !Number.isSafeInteger(page.total_count) || page.total_count < 0 || !Array.isArray(page.results)) {
-      throw new Error('The council returned unreadable flood data.');
+  for (const { attributes } of features) {
+    const { LOTPLAN, METRIC, VALUE } = attributes;
+    if (LOTPLAN !== lotPlan || typeof METRIC !== 'string' || !METRIC || typeof VALUE !== 'string') {
+      throw new Error('The council returned unexpected parcel data.');
     }
-    total = page.total_count;
-    if ((page.results.length === 0 && offset < total) || offset + page.results.length > total) {
-      throw new Error('The council returned incomplete flood data.');
-    }
-    for (const row of page.results) {
-      if (row?.lotplan !== lotPlan || typeof row.metric !== 'string' || typeof row.value !== 'string') {
-        throw new Error('The council returned unexpected parcel data.');
-      }
-      metrics.set(row.metric, row.value);
-    }
-    offset += page.results.length;
-  } while (offset < total);
+    metrics.set(METRIC, VALUE);
+  }
 
   const result: FloodResult = {
     status: 'unavailable',

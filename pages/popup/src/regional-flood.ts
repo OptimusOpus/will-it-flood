@@ -3,6 +3,8 @@ import { cadastre, parcelWhere, stateServices } from './queensland-address';
 import type { StateParcel } from './queensland-address';
 
 const regionalMaps = {
+  sydney: { name: 'NSW Flood Data Portal', url: 'https://flooddata.ses.nsw.gov.au/' },
+  melbourne: { name: 'VicPlan', url: 'https://mapshare.vic.gov.au/vicplan/' },
   ipswich: { name: 'Ipswich Historical Flood Maps', url: 'https://maps.ipswich.qld.gov.au/flood' },
   'gold-coast': {
     name: 'Gold Coast flood planning map',

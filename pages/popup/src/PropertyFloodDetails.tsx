@@ -1,10 +1,16 @@
 import { BrisbaneFloodDetails } from './BrisbaneFloodDetails';
 import { LoganFloodDetails } from './LoganFloodDetails';
+import { MetroFloodDetails } from './MetroFloodDetails';
 import { highestPropertyBand, lotIncomplete, lotStatus } from './property-flood';
 import { RegionalFloodDetails } from './RegionalFloodDetails';
 import type { LotAssessment } from './property-flood';
 
 const LotDetails = ({ lot, headingId, retry }: { lot: LotAssessment; headingId: string; retry: () => void }) => {
+  if (
+    (lot.kind === 'melbourne' || lot.kind === 'sydney') &&
+    (lot.parcel.council === 'melbourne' || lot.parcel.council === 'sydney')
+  )
+    return <MetroFloodDetails parcel={lot.parcel} result={lot.result} headingId={headingId} retry={retry} />;
   if (lot.kind === 'ipswich' || lot.kind === 'gold-coast')
     return (
       <RegionalFloodDetails
@@ -70,7 +76,7 @@ const PropertyFloodDetails = ({ lots, retry }: { lots: LotAssessment[]; retry: (
         const parcelName =
           parcel.council === 'logan'
             ? parcel.formattedLotPlan
-            : `${parcel.commonProperty ? 'Common property' : 'Lot'} ${parcel.lotPlan}`;
+            : `${'commonProperty' in parcel && parcel.commonProperty ? 'Common property' : 'Lot'} ${parcel.lotPlan}`;
         const status = lotStatus(lot);
         const label =
           status === 'mapped'
